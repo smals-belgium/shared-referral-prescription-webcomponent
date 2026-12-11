@@ -305,6 +305,8 @@ organization through the `organizations` array. The organization NIHII **must** 
 **11-digit format (NIHII-11)**; the 8-digit format (NIHII-8) is not accepted. Only a single
 organization entry is supported.
 
+The key of the organization entry is the organization type.
+
 ```typescript
 interface ComponentServices {
   // Returns the (exchanged) access token for the requested audience.
@@ -314,15 +316,11 @@ interface ComponentServices {
 }
 ```
 
-Example of an organization `IdToken` suitable for M2M:
+Example of an organization `IdToken` suitable for M2M (organization acting as itself):
 
 ```json
 {
   "userProfile": {
-    "ssin": "00000000097",
-    "firstName": "John",
-    "lastName": "Doe",
-    "gender": "M",
     "organizations": [
       {
         "hospital": {
@@ -334,6 +332,12 @@ Example of an organization `IdToken` suitable for M2M:
   }
 }
 ```
+
+> ⚠️ An organization-only `IdToken` **must not** contain personal data (`ssin`, `firstName`, `lastName`,
+> `gender`). If an `ssin` is present, the components consider that the organization acts on behalf of
+> that person, without a professional discipline: the organization then gets no permissions and no
+> actions are available in the components (e.g. the action menu of the prescription details is not shown).
+> To act on behalf of a professional, add the professional discipline key (see below).
 
 > ℹ️ Since version 2.1.0, two organization modes are supported, both detected from the ID token:
 >
